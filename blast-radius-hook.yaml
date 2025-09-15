@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: blast-radius-hook
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+spec:
+  template:
+    spec:
+      containers:
+      - name: blast-radius
+        image: python:3.10
+        command: ["python", "/blast_radius_tool/blast_radius.py", "/manifests/sample-deployment.yaml"]
+        volumeMounts:
+        - name: manifests
+          mountPath: /manifests
+        - name: script
+          mountPath: /blast_radius_tool
+      restartPolicy: Never
+      volumes:
+      - name: manifests
+        configMap:
+          name: your-manifests-cm
+      - name: script
+        configMap:
+          name: blast-radius-script-cm

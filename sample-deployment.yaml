@@ -1,4 +1,4 @@
-# Example Kubernetes Deployment
+  # Example Kubernetes Deployment
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -21,3 +21,4 @@ spec:
           valueFrom:
             configMapKeyRef:
               name: my-config
+              key: app-config
