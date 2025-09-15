@@ -1,0 +1,35 @@
+# .github/workflows/blast-radius.yml
+name: Blast Radius Prediction
+
+on:
+  pull_request:
+    paths:
+      - '**/*.yaml'
+      - '**/*.yml'
+      - 'blast_radius_tool/**'
+
+jobs:
+  blast-radius:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install dependencies
+        run: |
+          pip install -r blast_radius_tool/requirements.txt
+      - name: Find changed manifests
+        id: changed
+        run: |
+          echo "::set-output name=files::$(git diff --name-only ${{ github.event.pull_request.base.sha }} ${{ github.sha }} | grep -E '\.ya?ml$' | tr '\n' ' ')"
+      - name: Run Blast Radius Prediction
+        if: steps.changed.outputs.files != ''
+        run: |
+          python blast_radius_tool/blast_radius.py ${{ steps.changed.outputs.files }} > blast_radius_report.md
+      - name: Comment on PR
+        if: steps.changed.outputs.files != ''
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          path: blast_radius_report.md
